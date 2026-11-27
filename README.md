@@ -1,7 +1,7 @@
 # Genome mining of *Salinibacter ruber*: prioritization of biosynthetic gene clusters and *in silico* structural modelling of lasso peptides
 
 This repository contains the reproducible workflow of a Master's thesis (MSc in
-Bioinformatics and Biostatistics, Universitat Oberta de Catalunya — Drug Design
+Bioinformatics and Biostatistics, Universitat Oberta de Catalunya and Unicersitat de Barcelona — Drug Design
 and Structural Biology) and of the manuscript derived from it.
 
 **Author:** Hansel Bienvenido López Chevalier · **Supervisor:** José Ramón Blas
