@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite them as indicated below."
+title: "Genome mining of Salinibacter ruber: prioritization of biosynthetic gene clusters and in silico structural modelling of lasso peptides"
+abstract: >-
+  Reproducible workflow for genome mining of the Salinibacter ruber pangenome,
+  prioritization of biosynthetic gene clusters (BGCs), and in silico structural
+  modelling and molecular docking of a candidate lasso peptide against bacterial
+  RNA polymerase.
+type: software
+authors:
+  - family-names: "Lopez Chevalier"
+    given-names: "Hansel Bienvenido"
+    affiliation: "Universitat Oberta de Catalunya"
+keywords:
+  - genome mining
+  - biosynthetic gene clusters
+  - lasso peptides
+  - RiPP
+  - Salinibacter ruber
+  - halophilic bacteria
+  - pangenome
+  - molecular docking
+license: MIT
+version: "1.0.0"
+date-released: "2026-10-01"

@@ -1,0 +1,32 @@
+# ---- Datos y resultados pesados: NO van al repositorio de GitHub
+# El repositorio contiene codigo, tablas y figuras; los genomas se recuperan con
+# scripts/01_descarga_genomas.sh y las accesiones de metadatos/accesiones_ncbi.txt
+*.fna
+*.fna.gz
+*.faa
+*.ffn
+*.gbk
+*.gbff
+*.sqlite
+*.db
+*.h5
+*.zip
+*.tar.gz
+
+# ---- Salidas intermedias
+tablas/tmp_*
+figuras/*_borrador*
+entornos/*.completo.yml
+
+# ---- Sistema y editores
+.DS_Store
+Thumbs.db
+*.swp
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ---- Documentos de trabajo (la memoria se deposita en la UOC, no aqui)
+*.docx
+*.doc
+~$*
