@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""
+limpiar_capitulos_ajenos.py - Retira del docx del TFM el contenido heredado de
+                              otro trabajo (acoplamiento de CCK8 con el receptor
+                              CCKBR), que ocupaba los capitulos de Resultados y
+                              de Discusion.
+
+Que se borra y que se conserva:
+  * Se borra todo lo que va desde el primer encabezado ajeno del capitulo de
+    Resultados hasta el ultimo parrafo del capitulo de Discusion, incluidas sus
+    tablas y sus ilustraciones.
+  * Se conserva el encabezado "Discusion" de nivel 2, para que el esqueleto del
+    documento siga completo y el capitulo pueda redactarse en su sitio.
+  * No se toca nada anterior (Introduccion, Estado del arte, Materiales y
+    metodos y los resultados del pangenoma) ni posterior (Conclusiones,
+    Glosario, Bibliografia y Anexos).
+
+El borrado se delimita por el TEXTO de los encabezados y no por posiciones
+fijas, de modo que el script sigue siendo valido si antes se inserta o se
+retira contenido en el documento.
+
+Uso:
+  python limpiar_capitulos_ajenos.py --entrada other/docx/HBLC_TFM_con_resultados.docx \
+                                     --salida  other/docx/HBLC_TFM_actualizado.docx
+"""
+import argparse
+import sys
+
+import docx
+from docx.text.paragraph import Paragraph
+
+NS_A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+
+# Encabezados que delimitan el contenido ajeno.
+INICIO_AJENO = "Comparación global de afinidades de unión"   # primer apartado ajeno
+HEAD_DISCUSION = "Discusión"                                  # se conserva el titulo
+FIN_AJENO = "Conclusiones y trabajos futuros"                 # primer capitulo que se respeta
+
+
+def listar(doc):
+    """Devuelve la lista de elementos del cuerpo (parrafos, tablas y otros)."""
+    return list(doc.element.body.iterchildren())
+
+
+def indice_de_parrafo(doc, elementos, texto, estilo):
+    """Posicion del parrafo cuyo texto y estilo coinciden exactamente."""
+    for i, ch in enumerate(elementos):
+        if not ch.tag.endswith("}p"):
+            continue
+        p = Paragraph(ch, doc)
+        if p.text.strip() == texto and p.style.name == estilo:
+            return i
+    return None
+
+
+def contar_imagenes(elementos):
+    return sum(len(ch.findall(f".//{NS_A}blip")) for ch in elementos)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--entrada", required=True)
+    ap.add_argument("--salida", required=True)
+    a = ap.parse_args()
+
+    doc = docx.Document(a.entrada)
+    el = listar(doc)
+
+    i_ini = indice_de_parrafo(doc, el, INICIO_AJENO, "Heading 3")
+    i_disc = indice_de_parrafo(doc, el, HEAD_DISCUSION, "Heading 2")
+    i_fin = indice_de_parrafo(doc, el, FIN_AJENO, "Heading 2")
+    for nombre, idx in (("inicio", i_ini), ("Discusión", i_disc), ("fin", i_fin)):
+        if idx is None:
+            sys.exit(f"No se localizo el encabezado de {nombre}; no se borra nada.")
+    if not (i_ini < i_disc < i_fin):
+        sys.exit("Los encabezados no aparecen en el orden esperado; no se borra nada.")
+
+    # Dos tramos: el resto del capitulo de Resultados y el cuerpo de la
+    # Discusion. El encabezado "Discusion" (i_disc) queda fuera de ambos.
+    tramo_resultados = el[i_ini:i_disc]
+    tramo_discusion = el[i_disc + 1:i_fin]
+
+    n_img = contar_imagenes(tramo_resultados) + contar_imagenes(tramo_discusion)
+    n_tbl = sum(1 for ch in tramo_resultados + tramo_discusion if ch.tag.endswith("}tbl"))
+
+    for ch in tramo_resultados + tramo_discusion:
+        ch.getparent().remove(ch)
+
+    doc.save(a.salida)
+    print(f"[OK] eliminados {len(tramo_resultados)} elementos del capitulo de Resultados")
+    print(f"[OK] eliminados {len(tramo_discusion)} elementos del capitulo de Discusion")
+    print(f"     (incluyen {n_tbl} tablas y {n_img} ilustraciones)")
+    print(f"[OK] conservado el encabezado '{HEAD_DISCUSION}' sin contenido")
+    print(f"[OK] documento guardado en: {a.salida}")
+
+
+if __name__ == "__main__":
+    main()
