@@ -1,0 +1,1 @@
+# Salinibacter_Lassopeptide_mining
